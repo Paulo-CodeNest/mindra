@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Mindra — Understand. Remember. Act.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#101827;--panel:#172235;--panel2:#202c42;--panel3:#26354e;--text:#f8fafc;--muted:#9aa9bd;--line:rgba(184,198,220,.13);--accent:#8b7cff;--accent2:#c4b5fd;--good:#52d6a0;--danger:#ff7e8a;--shadow:0 18px 55px rgba(0,0,0,.22);--radius:18px}
+    [data-theme="light"]{color-scheme:light;--bg:#f5f7fb;--panel:#fff;--panel2:#f0f2f8;--panel3:#e7eaf3;--text:#172033;--muted:#69758a;--line:rgba(35,48,73,.12);--accent:#6d5dfc;--accent2:#6d5dfc;--good:#168b61;--danger:#d94d60;--shadow:0 18px 55px rgba(28,39,62,.09)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer}
+    .app{min-height:100vh;display:grid;grid-template-columns:258px 1fr;max-width:1600px;margin:auto}
+    .sidebar{height:100vh;position:sticky;top:0;padding:25px 17px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);z-index:5}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 9px 30px}.brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#a99cff,#7665fa);display:grid;place-items:center;color:#101827;font-weight:800;font-size:22px;box-shadow:0 8px 24px #8b7cff33}.brand-name{font-weight:800;letter-spacing:1.8px;font-size:17px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.15px;margin-top:3px}
+    .nav-label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:1.4px;padding:0 12px 10px}.nav{display:grid;gap:5px}.nav-btn{border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:12px;display:flex;align-items:center;gap:12px;text-align:left;font-size:13px;font-weight:600;transition:.18s}.nav-btn:hover{background:var(--panel2);color:var(--text)}.nav-btn.active{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent2)}.nav-btn svg{width:17px;height:17px}.sidebar-bottom{margin-top:auto}.plan-card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:14px;margin:0 3px 15px}.plan-card strong{font-size:12px}.plan-card p{font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0 11px}.small-link{border:0;background:none;color:var(--accent2);font-size:11px;padding:0;font-weight:700}
+    .profile{border-top:1px solid var(--line);padding:15px 7px 0;display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:var(--panel3);display:grid;place-items:center;color:var(--accent2);font-size:12px;font-weight:700}.profile-info{min-width:0;flex:1}.profile-info strong{font-size:11px;display:block}.profile-info span{font-size:10px;color:var(--muted)}
+    .main{min-width:0;padding:0 36px 48px}.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:16px}.crumb{font-size:12px;color:var(--muted)}.top-actions{display:flex;align-items:center;gap:9px}.icon-btn{height:37px;width:37px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;display:grid;place-items:center}.icon-btn:hover{color:var(--text);border-color:var(--accent)}.icon-btn svg{width:16px}.user-btn{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 11px;color:var(--text);font-size:11px;font-weight:600;display:flex;align-items:center;gap:8px}
+    .content{max-width:1120px;margin:0 auto;padding-top:36px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:28px}.eyebrow{font-size:10px;letter-spacing:1.7px;color:var(--accent2);font-weight:800;text-transform:uppercase}.welcome h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.3px;margin:9px 0 7px}.welcome p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}.date-pill{border:1px solid var(--line);border-radius:12px;padding:10px 13px;color:var(--muted);font-size:11px;white-space:nowrap}
+    .hero{background:radial-gradient(ellipse at 80% 0%,#8b7cff32,transparent 45%),linear-gradient(120deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:25px;margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #a99cff20;border-radius:50%;right:-75px;top:-115px;box-shadow:0 0 0 25px #a99cff08,0 0 0 55px #a99cff06;pointer-events:none}.hero-top{display:flex;align-items:center;gap:9px;color:var(--accent2);font-size:11px;font-weight:700;margin-bottom:13px}.spark{width:25px;height:25px;border-radius:8px;background:#8b7cff25;display:grid;place-items:center}.hero h2{font-size:21px;letter-spacing:-.6px;margin:0 0 7px}.hero p{font-size:12px;color:var(--muted);margin:0 0 19px}.composer{display:flex;gap:10px;align-items:flex-end;background:var(--bg);border:1px solid var(--line);border-radius:15px;padding:10px;position:relative;z-index:1}.composer textarea{flex:1;min-height:42px;max-height:120px;resize:vertical;border:0;outline:0;background:transparent;color:var(--text);font-size:12px;padding:11px 7px}.composer textarea::placeholder{color:var(--muted)}.send-btn,.primary-btn{border:0;background:var(--accent);color:white;border-radius:11px;padding:11px 15px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:7px}.send-btn:hover,.primary-btn:hover{filter:brightness(1.08)}.send-btn svg{width:15px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 13px}.section-head h3{font-size:13px;margin:0;letter-spacing:-.2px}.text-btn{background:none;border:0;color:var(--accent2);font-size:11px;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{width:30px;height:30px;border-radius:10px;background:#8b7cff20;color:var(--accent2);display:grid;place-items:center}.stat-icon svg{width:15px}.stat-number{font-size:24px;font-weight:700;letter-spacing:-1px;margin-top:13px}.stat-note{font-size:10px;color:var(--muted);margin-top:4px}
+    .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.panel-title{font-size:12px;font-weight:700}.panel-sub{font-size:10px;color:var(--muted);margin-top:4px}.empty{padding:23px 10px;text-align:center;color:var(--muted);font-size:11px}.empty svg{width:23px;height:23px;display:block;margin:0 auto 9px;opacity:.65}.item-list{display:grid;gap:8px;margin-top:14px}.list-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}.list-item .item-icon{width:30px;height:30px;border-radius:9px;background:var(--panel2);display:grid;place-items:center;color:var(--accent2);flex-shrink:0}.item-icon svg{width:14px}.item-main{flex:1;min-width:0}.item-main strong{font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-main span{font-size:10px;color:var(--muted);display:block;margin-top:3px}.item-action{border:0;background:transparent;color:var(--muted);padding:5px}.item-action:hover{color:var(--danger)}.item-action svg{width:14px}
+    .page{display:none}.page.active{display:block}.page-heading{margin:32px 0 22px}.page-heading h1{font-size:27px;letter-spacing:-1px;margin:7px 0}.page-heading p{font-size:12px;color:var(--muted);margin:0}.toolbar{display:flex;gap:9px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.field{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px 12px;font-size:11px;outline:none}.field:focus{border-color:var(--accent)}.field::placeholder{color:var(--muted)}.task-row{display:flex;align-items:center;gap:10px;padding:13px 12px;border-bottom:1px solid var(--line)}.task-row:last-child{border:0}.task-row input{accent-color:var(--accent);width:15px;height:15px}.task-row .task-text{font-size:12px;flex:1}.task-row.done .task-text{text-decoration:line-through;color:var(--muted)}.task-meta{font-size:10px;color:var(--muted)}
+    .chat-layout{display:grid;grid-template-columns:1fr 245px;gap:15px}.chat-box{min-height:430px;display:flex;flex-direction:column}.messages{flex:1;display:flex;flex-direction:column;gap:13px;padding:12px 2px 20px}.message{max-width:82%;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.65}.message.ai{background:var(--panel2);align-self:flex-start;border-bottom-left-radius:4px}.message.user{background:var(--accent);color:white;align-self:flex-end;border-bottom-right-radius:4px}.message small{display:block;font-size:9px;opacity:.65;margin-top:5px}.chat-side{display:grid;align-content:start;gap:12px}.suggestion{display:block;text-align:left;width:100%;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);font-size:10px;margin-top:7px}.suggestion:hover{border-color:var(--accent)}
+    .modal-backdrop{position:fixed;inset:0;background:#060b14a8;display:none;place-items:center;padding:20px;z-index:20}.modal-backdrop.show{display:grid}.modal{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}.modal h3{margin:0 0 6px;font-size:17px}.modal p{margin:0 0 17px;color:var(--muted);font-size:11px;line-height:1.6}.modal-form{display:grid;gap:10px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.secondary-btn{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:10px;padding:10px 13px;font-size:11px}.toast{position:fixed;bottom:22px;right:22px;background:var(--panel3);border:1px solid var(--line);border-radius:12px;padding:12px 15px;font-size:11px;box-shadow:var(--shadow);z-index:30;display:none;max-width:calc(100% - 44px)}.toast.show{display:block;animation:pop .2s ease}@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .mobile-menu{display:none}.muted{color:var(--muted)}.tag{font-size:9px;color:var(--accent2);background:#8b7cff20;padding:5px 7px;border-radius:7px}.google-mark{font-weight:800;font-size:14px;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);background-clip:text;color:transparent}
+    @media(max-width:900px){.app{grid-template-columns:220px 1fr}.main{padding:0 23px 40px}.chat-layout{grid-template-columns:1fr}.chat-side{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:680px){.app{display:block}.sidebar{position:fixed;left:-270px;width:258px;transition:left .22s;box-shadow:var(--shadow)}.sidebar.open{left:0}.main{padding:0 15px 88px}.topbar{height:64px}.mobile-menu{display:grid}.welcome{align-items:flex-start;flex-direction:column;margin-bottom:20px}.date-pill{display:none}.hero{padding:19px}.hero h2{font-size:18px}.stats{gap:8px}.stat{padding:12px}.stat-number{font-size:20px}.stat-top{font-size:9px}.two-col{grid-template-columns:1fr}.chat-side{grid-template-columns:1fr 1fr}.page-heading{margin-top:25px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:8}.bottom-nav button{border:0;background:none;color:var(--muted);font-size:9px;display:grid;gap:4px;justify-items:center;min-width:48px}.bottom-nav button.active{color:var(--accent2)}.bottom-nav svg{width:17px;height:17px}.sidebar .sidebar-bottom{display:none}.message{max-width:92%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">M</div><div><div class="brand-name">MINDRA</div><div class="brand-sub">UNDERSTAND · REMEMBER · ACT</div></div></div>
+    <div class="nav-label">ESPAÇO DE TRABALHO</div>
+    <nav class="nav" id="sideNav">
+      <button class="nav-btn active" data-page="home"><i data-lucide="house"></i>Início</button>
+      <button class="nav-btn" data-page="chat"><i data-lucide="message-circle"></i>Mindra AI</button>
+      <button class="nav-btn" data-page="memory"><i data-lucide="brain"></i>Memória</button>
+      <button class="nav-btn" data-page="reminders"><i data-lucide="bell"></i>Lembretes</button>
+      <button class="nav-btn" data-page="tasks"><i data-lucide="list-checks"></i>Tarefas</button>
+      <button class="nav-btn" data-page="documents"><i data-lucide="files"></i>Documentos</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="plan-card"><strong>O teu espaço, mais organizado.</strong><p>A Mindra ajuda-te a compreender informações e a lembrar o que realmente importa.</p><button class="small-link" data-go="chat">Conversar com a Mindra →</button></div>
+      <div class="profile"><div class="avatar" id="avatar">M</div><div class="profile-info"><strong id="profileName">Visitante</strong><span id="profileStatus">Modo de demonstração</span></div><button class="icon-btn" id="accountBtn" title="Conta"><i data-lucide="user-round"></i></button></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px"><button class="icon-btn mobile-menu" id="menuBtn"><i data-lucide="menu"></i></button><div class="crumb">O teu espaço pessoal <span style="opacity:.5">/</span> <strong id="crumbName" style="color:var(--text)">Início</strong></div></div>
+      <div class="top-actions"><button class="icon-btn" id="themeBtn" title="Alternar tema"><i data-lucide="sun-moon"></i></button><button class="user-btn" id="loginBtn"><span class="google-mark">G</span> Entrar com Google</button></div>
+    </header>
+    <div class="content">
+      <section class="page active" id="page-home">
+        <div class="welcome"><div><div class="eyebrow">O TEU ESPAÇO INTELIGENTE</div><h1>Olá. Vamos organizar as ideias?</h1><p>Compreende melhor a informação. Mantém o que importa sempre por perto.</p></div><div class="date-pill" id="todayLabel"></div></div>
+        <div class="hero">
+          <div class="hero-top"><span class="spark"><i data-lucide="sparkles" style="width:14px"></i></span> MINDRA AI</div>
+          <h2>Em que posso ajudar hoje?</h2><p>Pergunta alguma coisa, partilha uma ideia ou transforma informação em ação.</p>
+          <div class="composer"><textarea id="homePrompt" rows="1" placeholder="Escreve uma mensagem para a Mindra..."></textarea><button class="send-btn" id="homeSend">Enviar <i data-lucide="arrow-up"></i></button></div>
+        </div>
+        <div class="section-head"><h3>O teu espaço, num relance</h3><button class="text-btn" data-go="reminders">Ver tudo</button></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-top">Lembretes <span class="stat-icon"><i data-lucide="bell"></i></span></div><div class="stat-number" id="reminderCount">0</div><div class="stat-note">Por acompanhar</div></div>
+          <div class="stat"><div class="stat-top">Tarefas <span class="stat-icon"><i data-lucide="check-square"></i></span></div><div class="stat-number" id="taskCount">0</div><div class="stat-note">Ainda por concluir</div></div>
+          <div class="stat"><div class="stat-top">Memórias <span class="stat-icon"><i data-lucide="brain"></i></span></div><div class="stat-number" id="memoryCount">0</div><div class="stat-note">Informações guardadas</div></div>
+        </div>
+        <div class="two-col">
+          <div><div class="section-head"><h3>Próximos lembretes</h3><button class="text-btn" data-go="reminders">Ver todos</button></div><div class="panel" id="homeReminders"></div></div>
+          <div><div class="section-head"><h3>Atalhos</h3></div><div class="panel">
+            <button class="suggestion" data-go="chat"><i data-lucide="message-circle" style="width:14px;vertical-align:middle;margin-right:7px"></i>Falar com a Mindra</button>
+            <button class="suggestion" data-action="add-reminder"><i data-lucide="calendar-plus" style="width:14px;vertical-align:middle;margin-right:7px"></i>Criar um lembrete</button>
+            <button class="suggestion" data-action="add-task"><i data-lucide="list-plus" style="width:14px;vertical-align:middle;margin-right:7px"></i>Adicionar uma tarefa</button>
+          </div></div>
+        </div>
+      </section>
+      <section class="page" id="page-chat">
+        <div class="page-heading"><div class="eyebrow">INTELIGÊNCIA PESSOAL</div><h1>Mindra AI</h1><p>Uma conversa para compreender, organizar e agir.</p></div>
+        <div class="chat-layout"><div class="panel chat-box"><div class="messages" id="messages"><div class="message ai">Olá! Sou a Mindra. Podes conversar comigo, organizar uma ideia ou pedir ajuda para compreender uma informação.<small>MINDRA AI · agora</small></div></div><div class="composer"><textarea id="chatPrompt" rows="1" placeholder="Escreve a tua mensagem..."></textarea><button class="send-btn" id="chatSend"><i data-lucide="arrow-up"></i></button></div></div>
+          <div class="chat-side"><div class="panel"><div class="panel-title">Experimenta pedir</div><div class="panel-sub">Algumas formas de começar.</div><button class="suggestion" data-prompt="Ajuda-me a organizar as minhas tarefas de hoje.">Organizar o meu dia</button><button class="suggestion" data-prompt="Explica-me um assunto de forma simples.">Explicar um assunto</button><button class="suggestion" data-prompt="Quero criar um lembrete para não me esquecer de algo.">Criar um lembrete</button></div><div class="panel"><div class="panel-title">O que a Mindra faz</div><div class="panel-sub" style="line-height:1.7">Compreender informação, identificar o que importa e ajudar-te a transformar isso em próximos passos.</div></div></div>
+        </div>
+      </section>
+      <section class="page" id="page-reminders">
+        <div class="page-heading"><div class="eyebrow">NÃO DEIXES ESCAPAR O QUE IMPORTA</div><h1>Lembretes</h1><p>Datas, compromissos e assuntos para recordar.</p></div>
+        <div class="toolbar"><button class="primary-btn" data-action="add-reminder"><i data-lucide="plus"></i>Novo lembrete</button></div>
+        <div class="panel" id="reminderList"></div>
+      </section>
+      <section class="page" id="page-tasks">
+        <div class="page-heading"><div class="eyebrow">TRANSFORMA PLANOS EM AÇÃO</div><h1>Tarefas</h1><p>Organiza o que precisas de fazer.</p></div>
+        <div class="toolbar"><input class="field" id="taskInput" placeholder="Adicionar uma tarefa..." style="flex:1;min-width:180px"><button class="primary-btn" id="addTaskBtn"><i data-lucide="plus"></i>Adicionar</button></div>
+        <div class="panel" id="taskList"></div>
+      </section>
+      <section class="page" id="page-memory">
+        <div class="page-heading"><div class="eyebrow">O QUE É IMPORTANTE PARA TI</div><h1>Memória</h1><p>Informações que escolheste guardar para consultar mais tarde.</p></div>
+        <div class="toolbar"><input class="field" id="memoryInput" placeholder="Escreve algo para guardar..." style="flex:1;min-width:180px"><button class="primary-btn" id="addMemoryBtn"><i data-lucide="plus"></i>Guardar</button></div>
+        <div class="panel" id="memoryList"></div>
+      </section>
+      <section class="page" id="page-documents">
+        <div class="page-heading"><div class="eyebrow">INFORMAÇÃO COM MAIS CLAREZA</div><h1>Documentos</h1><p>O espaço para analisar documentos e imagens com a Mindra.</p></div>
+        <div class="panel" style="padding:34px;text-align:center"><div class="stat-icon" style="margin:0 auto 14px;width:44px;height:44px"><i data-lucide="file-up"></i></div><div class="panel-title">A análise de documentos está a ser preparada</div><div class="panel-sub" style="max-width:400px;margin:8px auto 17px;line-height:1.7">Nesta primeira versão, estamos a construir a experiência e a organização. A leitura inteligente de PDFs e imagens será ligada ao serviço de IA numa próxima etapa.</div><span class="tag">PRÓXIMA ETAPA</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav">
+  <button class="active" data-page="home"><i data-lucide="house"></i>Início</button><button data-page="chat"><i data-lucide="message-circle"></i>Chat</button><button data-page="reminders"><i data-lucide="bell"></i>Lembretes</button><button data-page="tasks"><i data-lucide="list-checks"></i>Tarefas</button><button data-page="memory"><i data-lucide="brain"></i>Memória</button>
+</nav>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+  // CONFIGURAÇÃO FUTURA: preencher depois de criar o projeto Supabase.
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
+  let supabaseClient = null;
+  if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  const $ = s => document.querySelector(s);
+  const store = {
+    get(k, fallback=[]){try{return JSON.parse(localStorage.getItem("mindra_"+k)) ?? fallback}catch{return fallback}},
+    set(k,v){localStorage.setItem("mindra_"+k,JSON.stringify(v))}
+  };
+  let reminders=store.get("reminders"), tasks=store.get("tasks"), memories=store.get("memories");
+  let currentPage="home";
+  const labels={home:"Início",chat:"Mindra AI",memory:"Memória",reminders:"Lembretes",tasks:"Tarefas",documents:"Documentos"};
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function iconRefresh(){if(window.lucide)lucide.createIcons()}
+  function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800)}
+  function go(page){currentPage=page;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#crumbName").textContent=labels[page];$("#sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});render();iconRefresh()}
+  document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+  $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+  $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;localStorage.setItem("mindra_theme",next);toast(next==="dark"?"Modo escuro ativado":"Modo claro ativado")});
+  document.documentElement.dataset.theme=localStorage.getItem("mindra_theme")||"dark";
+  $("#todayLabel").textContent=new Intl.DateTimeFormat("pt-PT",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+
+  function render(){
+    $("#reminderCount").textContent=reminders.length;
+    $("#taskCount").textContent=tasks.filter(t=>!t.done).length;
+    $("#memoryCount").textContent=memories.length;
+    const sorted=[...reminders].sort((a,b)=>(a.when||"").localeCompare(b.when||""));
+    $("#homeReminders").innerHTML=sorted.length?'<div class="item-list">'+sorted.slice(0,3).map(r=>`<div class="list-item"><div class="item-icon"><i data-lucide="calendar-clock"></i></div><div class="item-main"><strong>${esc(r.title)}</strong><span>${esc(formatDate(r.when))}</span></div></div>`).join("")+'</div>':'<div class="empty"><i data-lucide="calendar-check"></i>Ainda não tens lembretes.</div>';
+    $("#reminderList").innerHTML=reminders.length?'<div class="item-list">'+sorted.map(r=>`<div class="list-item"><div class="item-icon"><i data-lucide="bell"></i></div><div class="item-main"><strong>${esc(r.title)}</strong><span>${esc(formatDate(r.when))}</span></div><button class="item-action" data-delete-reminder="${r.id}" title="Eliminar"><i data-lucide="trash-2"></i></button></div>`).join("")+'</div>':'<div class="empty"><i data-lucide="bell"></i>Ainda não criaste lembretes. Adiciona o primeiro.</div>';
+    $("#taskList").innerHTML=tasks.length?tasks.map(t=>`<div class="task-row ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''}><span class="task-text">${esc(t.title)}</span><button class="item-action" data-delete-task="${t.id}"><i data-lucide="trash-2"></i></button></div>`).join(""):'<div class="empty"><i data-lucide="list-checks"></i>As tuas tarefas vão aparecer aqui.</div>';
+    $("#memoryList").innerHTML=memories.length?'<div class="item-list">'+memories.map(m=>`<div class="list-item"><div class="item-icon"><i data-lucide="bookmark"></i></div><div class="item-main"><strong>${esc(m.text)}</strong><span>Guardado ${esc(m.date)}</span></div><button class="item-action" data-delete-memory="${m.id}"><i data-lucide="trash-2"></i></button></div>`).join("")+'</div>':'<div class="empty"><i data-lucide="brain"></i>Ainda não guardaste memórias.</div>';
+    iconRefresh();
+  }
+  function formatDate(v){if(!v)return "Data não definida";const d=new Date(v);return new Intl.DateTimeFormat("pt-PT",{dateStyle:"medium",timeStyle:"short"}).format(d)}
+  function showModal(html){$("#modal").innerHTML=html;$("#modalBackdrop").classList.add("show");iconRefresh()}
+  function closeModal(){$("#modalBackdrop").classList.remove("show")}
+  $("#modalBackdrop").addEventListener("click",e=>{if(e.target.id==="modalBackdrop")closeModal()});
+  function reminderModal(){showModal(`<h3>Novo lembrete</h3><p>Escolhe o que queres recordar e quando.</p><form class="modal-form" id="reminderForm"><input class="field" name="title" placeholder="Ex.: Entregar trabalho" required maxlength="100"><input class="field" name="when" type="datetime-local" required><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancelar</button><button class="primary-btn">Guardar lembrete</button></div></form>`);$("#cancelModal").onclick=closeModal;$("#reminderForm").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const when=f.get("when");if(new Date(when)<new Date()){toast("Escolhe uma data futura.");return}reminders.push({id:Date.now(),title:f.get("title").trim(),when});store.set("reminders",reminders);closeModal();render();toast("Lembrete guardado neste navegador.")}}
+  document.querySelectorAll('[data-action="add-reminder"]').forEach(b=>b.addEventListener("click",reminderModal));
+  document.querySelectorAll('[data-action="add-task"]').forEach(b=>b.addEventListener("click",()=>{go("tasks");$("#taskInput").focus()}));
+  $("#addTaskBtn").onclick=()=>{const v=$("#taskInput").value.trim();if(!v)return;tasks.push({id:Date.now(),title:v,done:false});store.set("tasks",tasks);$("#taskInput").value="";render();toast("Tarefa adicionada.")};
+  $("#taskInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#addTaskBtn").click()});
+  $("#addMemoryBtn").onclick=()=>{const v=$("#memoryInput").value.trim();if(!v)return;memories.unshift({id:Date.now(),text:v,date:new Intl.DateTimeFormat("pt-PT",{dateStyle:"medium"}).format(new Date())});store.set("memories",memories);$("#memoryInput").value="";render();toast("Memória guardada.")};
+  document.addEventListener("click",e=>{
+    const r=e.target.closest("[data-delete-reminder]");if(r){reminders=reminders.filter(x=>x.id!=r.dataset.deleteReminder);store.set("reminders",reminders);render();toast("Lembrete eliminado.")}
+    const t=e.target.closest("[data-delete-task]");if(t){tasks=tasks.filter(x=>x.id!=t.dataset.deleteTask);store.set("tasks",tasks);render();toast("Tarefa eliminada.")}
+    const m=e.target.closest("[data-delete-memory]");if(m){memories=memories.filter(x=>x.id!=m.dataset.deleteMemory);store.set("memories",memories);render();toast("Memória eliminada.")}
+    const c=e.target.closest("[data-prompt]");if(c){$("#chatPrompt").value=c.dataset.prompt;go("chat");$("#chatPrompt").focus()}
+  });
+  document.addEventListener("change",e=>{if(e.target.matches("[data-task]")){const task=tasks.find(t=>t.id==e.target.dataset.task);if(task){task.done=e.target.checked;store.set("tasks",tasks);render()}}});
+
+  function sendMessage(inputId){const input=$(inputId),value=input.value.trim();if(!value)return;go("chat");const messages=$("#messages");messages.insertAdjacentHTML("beforeend",`<div class="message user">${esc(value)}<small>Tu · agora</small></div>`);input.value="";const reply=demoReply(value);setTimeout(()=>{messages.insertAdjacentHTML("beforeend",`<div class="message ai">${reply}<small>MINDRA AI · demonstração</small></div>`);messages.scrollTop=messages.scrollHeight;},350);messages.scrollTop=messages.scrollHeight}
+  function demoReply(v){const low=v.toLowerCase();if(low.includes("lembrete"))return "Claro. Podes criar um lembrete na secção <strong>Lembretes</strong>. Escolhe um título, uma data e uma hora. Nesta versão, os dados ficam guardados neste navegador.";if(low.includes("tarefa")||low.includes("organizar"))return "Vamos organizar isso. Abre a secção <strong>Tarefas</strong> e adiciona cada ação que precisas de concluir. Depois podes marcar as tarefas como concluídas.";if(low.includes("documento")||low.includes("explica"))return "A Mindra foi pensada para explicar informação de forma simples. A análise real de documentos e a inteligência conversacional serão ligadas numa próxima etapa. Por enquanto, esta é uma resposta de demonstração.";return "Recebi a tua mensagem. Esta versão é o protótipo inicial da Mindra: já permite experimentar a navegação, guardar tarefas, memórias e lembretes localmente. A ligação a um modelo de IA será adicionada na próxima etapa."}
+  $("#homeSend").onclick=()=>sendMessage("#homePrompt");$("#chatSend").onclick=()=>sendMessage("#chatPrompt");
+  $("#homePrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage("#homePrompt")}});
+  $("#chatPrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage("#chatPrompt")}});
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+
+  async function signInGoogle(){
+    if(!supabaseClient){toast("Login Google ainda não configurado. Primeiro precisamos das credenciais do Supabase.");return}
+    const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+    if(error)toast("Não foi possível iniciar sessão: "+error.message);
+  }
+  $("#loginBtn").onclick=signInGoogle;$("#accountBtn").onclick=()=>supabaseClient?signInGoogle():toast("A autenticação será ligada depois de configurar o Supabase.");
+  if(supabaseClient){supabaseClient.auth.getUser().then(({data})=>{if(data.user){$("#profileName").textContent=data.user.user_metadata?.full_name||data.user.email||"Utilizador";$("#profileStatus").textContent="Conta ligada";$("#loginBtn").textContent="Conta ligada"}})}
+  render();iconRefresh();
+</script>
+</body>
+</html>
