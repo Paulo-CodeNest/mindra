@@ -433,8 +433,43 @@ button,input,textarea{touch-action:manipulation}
   });
   document.addEventListener("change",e=>{if(e.target.matches("[data-task]")){const task=tasks.find(t=>t.id==e.target.dataset.task);if(task){task.done=e.target.checked;store.set("tasks",tasks);render()}}});
 
-  function sendMessage(inputId){const input=$(inputId),value=input.value.trim();if(!value)return;go("chat");const messages=$("#messages");messages.insertAdjacentHTML("beforeend",`<div class="message user">${esc(value)}<small>Tu · agora</small></div>`);input.value="";const reply=demoReply(value);setTimeout(()=>{messages.insertAdjacentHTML("beforeend",`<div class="message ai">${reply}<small>MINDRA AI · demonstração</small></div>`);messages.scrollTop=messages.scrollHeight;},350);messages.scrollTop=messages.scrollHeight}
-  function demoReply(v){const low=v.toLowerCase();if(low.includes("lembrete"))return "Claro. Podes criar um lembrete na secção <strong>Lembretes</strong>. Escolhe um título, uma data e uma hora. Nesta versão, os dados ficam guardados neste navegador.";if(low.includes("tarefa")||low.includes("organizar"))return "Vamos organizar isso. Abre a secção <strong>Tarefas</strong> e adiciona cada ação que precisas de concluir. Depois podes marcar as tarefas como concluídas.";if(low.includes("documento")||low.includes("explica"))return "A Mindra foi pensada para explicar informação de forma simples. A análise real de documentos e a inteligência conversacional serão ligadas numa próxima etapa. Por enquanto, esta é uma resposta de demonstração.";return "Recebi a tua mensagem. Esta versão é o protótipo inicial da Mindra: já permite experimentar a navegação, guardar tarefas, memórias e lembretes localmente. A ligação a um modelo de IA será adicionada na próxima etapa."}
+  const chatHistory = [];
+  let chatBusy = false;
+  async function sendMessage(inputId){
+    const input=$(inputId),value=input.value.trim();
+    if(!value || chatBusy)return;
+    go("chat");
+    const messages=$("#messages");
+    messages.insertAdjacentHTML("beforeend",`<div class="message user">${esc(value)}<small>Tu · agora</small></div>`);
+    input.value="";
+    const pendingId="mindra-pending";
+    messages.insertAdjacentHTML("beforeend",`<div class="message ai" id="${pendingId}">A Mindra está a pensar…<small>MINDRA AI</small></div>`);
+    messages.scrollTop=messages.scrollHeight;
+    chatBusy=true;
+    $("#homeSend").disabled=true;
+    $("#chatSend").disabled=true;
+    try{
+      const response=await fetch("/api/chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({messages:[...chatHistory,{role:"user",content:value}]})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"Não foi possível obter uma resposta.");
+      if(typeof data.reply!=="string" || !data.reply.trim())throw new Error("A Mindra não devolveu uma resposta válida.");
+      chatHistory.push({role:"user",content:value},{role:"assistant",content:data.reply});
+      const pending=$("#"+pendingId);
+      if(pending)pending.innerHTML=esc(data.reply).replace(/\n/g,"<br>")+"<small>MINDRA AI · agora</small>";
+    }catch(error){
+      const pending=$("#"+pendingId);
+      if(pending)pending.innerHTML=esc(error.message||"Ocorreu um erro. Tenta novamente.")+"<small>MINDRA AI</small>";
+    }finally{
+      chatBusy=false;
+      $("#homeSend").disabled=false;
+      $("#chatSend").disabled=false;
+      messages.scrollTop=messages.scrollHeight;
+    }
+  }
   $("#homeSend").onclick=()=>sendMessage("#homePrompt");$("#chatSend").onclick=()=>sendMessage("#chatPrompt");
   $("#homePrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage("#homePrompt")}});
   $("#chatPrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage("#chatPrompt")}});
